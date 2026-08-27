@@ -1,0 +1,124 @@
+spring:
+  application:
+    name: ai-customer-service
+  profiles:
+    active: local
+  ai:
+    ollama:
+      # ??????? Ollama????????????
+      base-url: http://localhost:11434
+      embedding:
+        options:
+          model: modelscope.cn/Qwen/Qwen3-Embedding-8B-GGUF:latest
+
+      chat:
+        options:
+          model: qwen3:8b
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ai_customer_service
+    username: postgres
+    password: 123456
+    driver-class-name: org.postgresql.Driver
+
+
+server:
+  port: 8123
+  servlet:
+    context-path: /api
+# springdoc-openapi
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+  api-docs:
+    path: /v3/api-docs
+  group-configs:
+    - group: 'default'
+      paths-to-match: '/**'
+      packages-to-scan: com.tao.controller
+
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+
+qc:
+  executor:
+    core-pool-size: 16
+    max-pool-size: 64
+    queue-capacity: 2000
+    keep-alive-seconds: 60
+    allow-core-thread-timeout: false
+  callback:
+    connect-timeout-ms: 2000
+    read-timeout-ms: 10000
+    retry:
+      max-attempts: 3
+      backoff-ms: 500
+
+agent:
+  process:
+    extract:
+      timeout-ms: 125000
+    classify:
+      timeout-ms: 125000
+    validate:
+      timeout-ms: 125000
+    resolve:
+      timeout-ms: 125000
+
+problem:
+  extract:
+    mode: custom
+    primary: custom
+    fallback-to-llm: true
+    custom:
+      url: http://127.0.0.1:9001/extract
+      api-key: ""
+      connect-timeout-ms: 2000
+      read-timeout-ms: 120000
+    compare:
+      enabled: true
+      log-diff: true
+  classify:
+    mode: custom
+    primary: custom
+    fallback-to-llm: true
+    custom:
+      url: http://127.0.0.1:9002/classify
+      api-key: ""
+      connect-timeout-ms: 2000
+      read-timeout-ms: 120000
+    compare:
+      enabled: true
+      log-diff: true
+  answer-validate:
+    mode: custom
+    primary: custom
+    fallback-to-llm: true
+    custom:
+      url: http://127.0.0.1:9003/validate
+      api-key: ""
+      connect-timeout-ms: 2000
+      read-timeout-ms: 120000
+    compare:
+      enabled: true
+      log-diff: true
+  resolve:
+    mode: custom
+    primary: custom
+    fallback-to-llm: true
+    custom:
+      url: http://127.0.0.1:9004/resolve
+      api-key: ""
+      connect-timeout-ms: 2000
+      read-timeout-ms: 120000
+    compare:
+      enabled: true
+      log-diff: true
+
+logging:
+  charset:
+    console: UTF-8
+    file: UTF-8

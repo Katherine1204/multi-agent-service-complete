@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"path": "multi-agent-service-new"
+		},
+		{
+			"path": "problem-service-python"
+		}
+	],
+	"settings": {
+		"java.compile.nullAnalysis.mode": "automatic"
+	}
+}

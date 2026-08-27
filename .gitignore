@@ -1,0 +1,28 @@
+# Old Git repositories backup
+.git_backup/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+
+# Java / Maven
+target/
+*.class
+
+# Temporary files
+tmp/
+*.tmp
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db

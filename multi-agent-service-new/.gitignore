@@ -1,0 +1,20 @@
+﻿# IntelliJ / IDEA
+.idea/
+*.iml
+
+# Maven
+target/
+.m2/
+
+# OS
+.DS_Store
+
+# Local secrets (never commit)
+src/main/resources/application-local.yml
+.env
+*.env
+/secrets/
+
+tmp/
+logs/
+*.log
