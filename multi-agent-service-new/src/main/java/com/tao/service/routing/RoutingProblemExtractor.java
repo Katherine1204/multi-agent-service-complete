@@ -1,5 +1,6 @@
 package com.tao.service.routing;
 
+import com.tao.cache.QueryResultCache;
 import com.tao.config.AgentProcessProperties;
 import com.tao.config.ProblemExtractProperties;
 import com.tao.service.api.ProblemExtractor;
@@ -17,20 +18,34 @@ import org.springframework.stereotype.Component;
 public class RoutingProblemExtractor implements ProblemExtractor {
 
     private static final String NODE_NAME = "extract";
+    static final String CACHE_NAME = "problem-extract";
 
     private final LlmProblemExtractor llmProblemExtractor;
     private final CustomModelProblemExtractor customModelProblemExtractor;
     private final ProblemExtractProperties problemExtractProperties;
     private final AgentProcessProperties agentProcessProperties;
     private final AgentNodeTimeoutSupport agentNodeTimeoutSupport;
+    private final QueryResultCache queryResultCache;
 
     @Override
     public String extract(String info) {
-        return switch (problemExtractProperties.getMode()) {
-            case CUSTOM -> extractCustomWithFallback(info);
-            case DUAL -> extractDual(info);
-            case LLM -> extractWithLlmTimeout(info);
-        };
+        return queryResultCache.get(
+                CACHE_NAME,
+                buildCacheKey(info),
+                () -> switch (problemExtractProperties.getMode()) {
+                    case CUSTOM -> extractCustomWithFallback(info);
+                    case DUAL -> extractDual(info);
+                    case LLM -> extractWithLlmTimeout(info);
+                }
+        );
+    }
+
+    private String buildCacheKey(String info) {
+        return problemExtractProperties.getMode().name()
+                + '\u001f'
+                + problemExtractProperties.getPrimary().name()
+                + '\u001f'
+                + info;
     }
 
     private String extractCustomWithFallback(String info) {

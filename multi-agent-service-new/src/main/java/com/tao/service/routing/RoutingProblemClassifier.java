@@ -1,5 +1,6 @@
 package com.tao.service.routing;
 
+import com.tao.cache.QueryResultCache;
 import com.tao.config.AgentProcessProperties;
 import com.tao.config.ProblemClassifyProperties;
 import com.tao.service.api.ProblemClassifier;
@@ -17,20 +18,36 @@ import org.springframework.stereotype.Component;
 public class RoutingProblemClassifier implements ProblemClassifier {
 
     private static final String NODE_NAME = "classify";
+    static final String CACHE_NAME = "problem-classify";
 
     private final LlmProblemClassifier llmProblemClassifier;
     private final CustomModelProblemClassifier customModelProblemClassifier;
     private final ProblemClassifyProperties problemClassifyProperties;
     private final AgentProcessProperties agentProcessProperties;
     private final AgentNodeTimeoutSupport agentNodeTimeoutSupport;
+    private final QueryResultCache queryResultCache;
 
     @Override
     public String classify(String info, String problemExactJson) {
-        return switch (problemClassifyProperties.getMode()) {
-            case CUSTOM -> classifyCustomWithFallback(info, problemExactJson);
-            case DUAL -> classifyDual(info, problemExactJson);
-            case LLM -> classifyWithLlmTimeout(info, problemExactJson);
-        };
+        return queryResultCache.get(
+                CACHE_NAME,
+                buildCacheKey(info, problemExactJson),
+                () -> switch (problemClassifyProperties.getMode()) {
+                    case CUSTOM -> classifyCustomWithFallback(info, problemExactJson);
+                    case DUAL -> classifyDual(info, problemExactJson);
+                    case LLM -> classifyWithLlmTimeout(info, problemExactJson);
+                }
+        );
+    }
+
+    private String buildCacheKey(String info, String problemExactJson) {
+        return problemClassifyProperties.getMode().name()
+                + '\u001f'
+                + problemClassifyProperties.getPrimary().name()
+                + '\u001f'
+                + info
+                + '\u001f'
+                + problemExactJson;
     }
 
     private String classifyCustomWithFallback(String info, String problemExactJson) {

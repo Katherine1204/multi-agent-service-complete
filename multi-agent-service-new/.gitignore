@@ -18,3 +18,16 @@ src/main/resources/application-local.yml
 tmp/
 logs/
 *.log
+
+# Maven local cache
+.m2/
+.m2-local/
+
+# Build output
+target/
+
+# Temporary files
+tmp/
+
+# Local git backup
+.git_backup/

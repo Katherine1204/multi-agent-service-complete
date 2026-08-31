@@ -1,5 +1,6 @@
 package com.tao.service.routing;
 
+import com.tao.cache.QueryResultCache;
 import com.tao.config.AgentProcessProperties;
 import com.tao.config.AnswerValidateProperties;
 import com.tao.config.ProblemClassifyProperties;
@@ -52,7 +53,8 @@ class AgentNodeTimeoutRoutingTest {
                     customModelProblemExtractor,
                     properties,
                     agentProcessProperties,
-                    support
+                    support,
+                    new QueryResultCache()
             );
 
             assertEquals("llm", routingProblemExtractor.extract("info"));
@@ -88,7 +90,8 @@ class AgentNodeTimeoutRoutingTest {
                     customModelProblemClassifier,
                     properties,
                     agentProcessProperties,
-                    support
+                    support,
+                    new QueryResultCache()
             );
 
             assertEquals("llm", routingProblemClassifier.classify("info", "problem"));
